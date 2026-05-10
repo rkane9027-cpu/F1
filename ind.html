@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abidjan F1 SIM Racing - Simulation de course</title>
+    <style>
+        /* RESET & BASE */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #ff1a1a;
+            --secondary: #00aaff;
+            --dark: #0a0a0a;
+            --darker: #050505;
+            --light: #e0e0e0;
+            --accent: #ffaa00;
+            --text: #cccccc;
+            --neon-glow: 0 0 15px rgba(255, 26, 26, 0.8), 0 0 30px rgba(0, 170, 255, 0.6);
+            --border-glow: 0 0 10px rgba(0, 170, 255, 0.5);
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Montserrat', sans-serif;
+            background: var(--dark);
+            color: var(--text);
+            overflow-x: hidden;
+            line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+
+        /* ANIMATED BACKGROUND */
+        .bg-racing {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at center, rgba(10, 10, 20, 0.9) 0%, rgba(0, 0, 0, 0.98) 100%);
+            pointer-events: none;
+        }
+
+        .road-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 40px,
+                    rgba(255, 255, 255, 0.03) 40px,
+                    rgba(255, 255, 255, 0.03) 42px);
+            animation: moveLines 3s linear infinite;
+            z-index: -1;
+            opacity: 0.4;
+        }
+
+        @keyframes moveLines {
+            from {
+                transform: translateY(0);
+            }
+            to {
+                transform: translateY(42px);
+            }
+        }
+
+        /* PARTICULES DE LUMIÈRE */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--primary), 0 0 20px var(--secondary);
+            animation: floatUp linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-100vh) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* HEADER / NAV */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.2rem 5%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0, 170, 255, 0.2);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: white;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo span {
+            color: var(--primary);
+            text-shadow: 0 0 15px var(--primary);
+        }
+
+        .logo .flag {
+            font-size: 2rem;
+            filter: drop-shadow(0 0 5px orange);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 600;
+            letter-spacing: 1px;
+            position: relative;
+            padding: 0.5rem 0;
+            transition: 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a:hover {
+            color: white;
+            text-shadow: 0 0 8px var(--secondary);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 5px;
+        }
+
+        .hamburger div {
+            width: 25px;
+            height: 3px;
+            background: white;
+            transition: 0.3s;
+            box-shadow: 0 0 5px var(--secondary);
+        }
+
+        /* HERO SECTION */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            margin-top: 0;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 2;
+            animation: fadeInUp 1.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: white;
+            line-height: 1.2;
+            text-shadow: 0 0 20px rgba(255, 26, 26, 0.7), 0 0 40px rgba(0, 170, 255, 0.5);
+            letter-spacing: 3px;
+        }
+
+        .hero h1 .sub {
+            font-size: 1.8rem;
+            display: block;
+            color: var(--secondary);
+            text-shadow: 0 0 15px var(--secondary);
+            letter-spacing: 5px;
+            margin-top: 0.5rem;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            max-width: 700px;
+            margin: 1.5rem auto;
+            color: #ddd;
+        }
+
+        .btn {
+            display: inline-block;
+            margin-top: 1.5rem;
+            padding: 0.9rem 2.5rem;
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: white;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-decoration: none;
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--primary);
+            transition: 0.4s;
+            z-index: -1;
+        }
+
+        .btn:hover::before {
+            left: 0;
+        }
+
+        .btn:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--primary);
+            color: white;
+        }
+
+        /* VOITURE ANIMÉE */
+        .car-animation {
+            position: absolute;
+            bottom: 10%;
+            left: -200px;
+            width: 250px;
+            animation: driveCar 5s linear infinite;
+            z-index: 3;
+        }
+
+        .car-svg {
+            width: 100%;
+            filter: drop-shadow(0 0 20px rgba(0, 170, 255, 0.8));
+        }
+
+        @keyframes driveCar {
+            0% {
+                left: -250px;
+            }
+            100% {
+                left: 110%;
+            }
+        }
+
+        /* SECTIONS */
+        section {
+            padding: 5rem 5%;
+            position: relative;
+            z-index: 2;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            position: relative;
+        }
+
+        .section-title span {
+            color: var(--primary);
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background: var(--primary);
+            margin: 0.5rem auto;
+            box-shadow: 0 0 20px var(--primary);
+        }
+
+        /* ABOUT */
+        .about-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .about-text {
+            color: #bbb;
+            font-size: 1.1rem;
+        }
+
+        .about-image {
+            background: linear-gradient(135deg, #1a1a2e, #0d1b2a);
+            padding: 1.5rem;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 170, 255, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        .wheel-icon {
+            font-size: 8rem;
+            filter: drop-shadow(0 0 20px var(--secondary));
+            transform: rotate(0deg);
+            animation: rotateWheel 4s linear infinite;
+        }
+
+        @keyframes rotateWheel {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* SERVICES CARDS */
+        .cards-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+        }
+
+        .card {
+            background: rgba(20, 20, 30, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            width: 300px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 0 30px rgba(255, 26, 26, 0.4);
+        }
+
+        .card .icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .card h3 {
+            color: white;
+            margin-bottom: 0.5rem;
+            font-size: 1.4rem;
+        }
+
+        /* AVIS SECTION */
+        .review-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 700px;
+            margin: 2rem auto;
+            border-left: 4px solid var(--primary);
+            position: relative;
+            backdrop-filter: blur(5px);
+        }
+
+        .reviewer {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .reviewer img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stars {
+            color: var(--accent);
+            font-size: 1.3rem;
+            letter-spacing: 3px;
+        }
+
+        /* MAP / CONTACT */
+        .contact-flex {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: space-between;
+        }
+
+        .contact-info {
+            flex: 1;
+            min-width: 280px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .contact-info h3 {
+            color: white;
+            margin-bottom: 0.8rem;
+        }
+
+        .map-container {
+            flex: 1;
+            min-width: 280px;
+            height: 300px;
+            background: #111;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 170, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+            font-size: 1.2rem;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .map-placeholder {
+            animation: pulseMap 2s infinite;
+        }
+
+        @keyframes pulseMap {
+            0%,
+            100% {
+                opacity: 0.7;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .rue-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .rue-tag {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #ccc;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.8);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            color: #777;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 70%;
+                height: 100vh;
+                background: rgba(0, 0, 0, 0.95);
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                transition: 0.5s;
+                backdrop-filter: blur(10px);
+                gap: 2rem;
+            }
+
+            .nav-links.active {
+                right: 0;
+            }
+
+            .hamburger {
+                display: flex;
+                z-index: 1001;
+            }
+
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-racing"></div>
+    <div class="road-lines"></div>
+    <div class="particles" id="particles"></div>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <span class="flag">🏁</span> Abidjan <span>F1 SIM</span>
+        </div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#home">Accueil</a></li>
+            <li><a href="#about">À Propos</a></li>
+            <li><a href="#services">Simulateurs</a></li>
+            <li><a href="#reviews">Avis</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+            <div></div>
+            <div></div>
+            <div></div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1>Abidjan F1<br><span class="sub">SIM RACING</span></h1>
+            <p>Vivez les sensations réelles de la course automobile avec nos simulateurs professionnels. Compétitions en ligne, volants haut de gamme et adrénaline garantie.</p>
+            <a href="#contact" class="btn">Réserver une session</a>
+        </div>
+        <div class="car-animation">
+            <svg class="car-svg" viewBox="0 0 200 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="15" width="160" height="30" rx="8" fill="#00aaff" />
+                <rect x="80" y="5" width="60" height="20" rx="6" fill="#ff1a1a" />
+                <circle cx="55" cy="55" r="12" fill="#222" stroke="#fff" stroke-width="3" />
+                <circle cx="145" cy="55" r="12" fill="#222" stroke="#fff" stroke-width="3" />
+                <rect x="30" y="25" width="20" height="10" rx="4" fill="#fff" opacity="0.8" />
+                <rect x="140" y="25" width="20" height="10" rx="4" fill="#fff" opacity="0.8" />
+            </svg>
+        </div>
+    </section>
+
+    <!-- About -->
+    <section id="about">
+        <h2 class="section-title"><span>Qui</span> sommes-nous ?</h2>
+        <div class="about-grid">
+            <div class="about-image">
+                <div class="wheel-icon">🎮</div>
+            </div>
+            <div class="about-text">
+                <p><strong>Abidjan F1 SIM Racing</strong> est le premier centre de simulation de course automobile à Abidjan, situé Rue L105. Nous offrons une expérience immersive avec des volants professionnels, des sièges baquets dynamiques et la participation à des championnats en ligne.</p>
+                <p style="margin-top:1rem;">Que vous soyez pilote amateur ou confirmé, nos équipements haut de gamme vous plongent au cœur de l'action. Sensations réelles garanties !</p>
+                <p style="margin-top:1rem;">⭐ Note : 4,4/5 (9 avis)</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services -->
+    <section id="services">
+        <h2 class="section-title">Nos <span>Simulateurs</span></h2>
+        <div class="cards-container">
+            <div class="card">
+                <div class="icon">🏎️</div>
+                <h3>F1 Pro</h3>
+                <p>Volant à retour de force, pédalier ajustable et écran ultra-large. Vivez la Formule 1 comme un vrai pilote.</p>
+            </div>
+            <div class="card">
+                <div class="icon">🕹️</div>
+                <h3>GT Challenge</h3>
+                <p>Expérience GT avec volant cuir, shifter et frein à main. Idéal pour les courses d'endurance.</p>
+            </div>
+            <div class="card">
+                <div class="icon">🏆</div>
+                <h3>Compétitions</h3>
+                <p>Participez à nos tournois hebdomadaires et affrontez des pilotes du monde entier en ligne.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Avis -->
+    <section id="reviews">
+        <h2 class="section-title">Ce que <span>nos clients</span> disent</h2>
+        <div class="review-card">
+            <div class="stars">★★★★★</div>
+            <p style="font-style:italic; color:#ddd;">"Abidjan F1 SIM Racing est une salle de simulation de jeux de course. Sensations réelles, volants professionnels et compétitions en ligne... Une expérience incroyable !"</p>
+            <div class="reviewer">
+                <img alt="avatar" style="background:#00aaff; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold;">F</img>
+                <div>
+                    <strong style="color:white;">Franck Ouraga</strong><br>
+                    <span style="color:#aaa;">64 avis à Abidjan</span>
+                </div>
+            </div>
+        </div>
+        <div style="text-align:center; margin-top:1rem;">
+            <p style="color:#ccc;">Rejoignez les nombreux pilotes satisfaits ! Laissez votre avis après votre visite.</p>
+        </div>
+    </section>
+
+    <!-- Contact / Localisation -->
+    <section id="contact">
+        <h2 class="section-title">Nous <span>trouver</span></h2>
+        <div class="contact-flex">
+            <div class="contact-info">
+                <h3>📍 Adresse</h3>
+                <p>Rue L105, Abidjan<br>Quartier Angré Star 4, 22ème arrondissement</p>
+                <h3 style="margin-top:1.5rem;">🕒 Horaires</h3>
+                <p>Lundi - Samedi : 14:00 - 22:00<br>Dimanche : sur réservation</p>
+                <h3 style="margin-top:1.5rem;">📞 Contact</h3>
+                <p>Appelez-nous ou enregistrez notre numéro.</p>
+                <div class="rue-list">
+                    <span class="rue-tag">Rue L105</span>
+                    <span class="rue-tag">Rue L104</span>
+                    <span class="rue-tag">Rue L103</span>
+                    <span class="rue-tag">Angré Star 4</span>
+                    <span class="rue-tag">One1Tech</span>
+                </div>
+            </div>
+            <div class="map-container">
+                <div class="map-placeholder">
+                    <p>🗺️ Carte interactive</p>
+                    <p style="font-size:0.9rem; margin-top:10px;">Abidjan F1 SIM Racing<br>Rue L105, Abidjan</p>
+                    <p style="font-size:0.8rem; color:#00aaff;">(Simulation - Données d'image)</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 Abidjan F1 SIM Racing - Tous droits réservés. Site animé avec passion.</p>
+    </footer>
+
+    <script>
+        // Menu mobile
+        function toggleMenu() {
+            document.getElementById('navLinks').classList.toggle('active');
+        }
+
+        // Fermer le menu lors du clic sur un lien
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('navLinks').classList.remove('active');
+            });
+        });
+
+        // Génération de particules animées
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+            const size = Math.random() * 4 + 2;
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.left = `${Math.random() * 100}%`;
+            particle.style.animationDuration = `${Math.random() * 10 + 10}s`;
+            particle.style.animationDelay = `${Math.random() * 5}s`;
+            particle.style.background = Math.random() > 0.5 ? '#ff1a1a' : '#00aaff';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Scroll smooth pour ancres
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
